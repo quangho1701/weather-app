@@ -3,10 +3,10 @@
 A full-stack weather application by **Quang Ho**, built for the PM Accelerator
 internship assessment.
 
-**Status: Part 1 foundation.** Assessments #1 and #2 are planned, not yet complete.
-The current page is an honest construction screen: no fabricated weather or
-nonfunctional search controls. Live demo and video links will be added after
-release verification.
+**Status: Part 2 weather backend implemented.** Assessments #1 and #2 are not yet
+complete. Real location/current-weather/five-day APIs and a validated historical
+temperature service are available; the frontend remains the construction screen
+until Part 3. Live demo and video links will be added after release verification.
 
 ## Run locally
 
@@ -29,10 +29,12 @@ npm run build
 npm start          # Serve the production build
 ```
 
-Vitest, React Testing Library, and Playwright are installed and configured.
-`npm test` and `npm run test:e2e` will run the feature tests added in later parts;
-they currently report no tests. GitHub Actions currently checks lint, types, and
-the production build. No database is contacted during foundation builds.
+`npm test` runs deterministic validation, provider, service, and API-route tests.
+`npm run test:live` explicitly calls real Open-Meteo APIs; it is excluded from CI.
+GitHub Actions checks lint, types, unit tests, and the production build. React
+Testing Library and Playwright are configured for later UI features;
+`npm run test:e2e` does not have browser test cases yet. No database is needed for
+the implemented weather APIs or builds. See [API contracts and examples](docs/api.md).
 
 ## Stack
 
@@ -50,7 +52,7 @@ or Java frontend is used.
 | Requirement | Part | Status |
 | --- | --- | --- |
 | Project setup, CI, environment guidance, license | 1 | Implemented |
-| Location search, current weather, date-range retrieval | 2 | Planned |
+| Location search, current weather, date-range retrieval | 2 | Implemented and tested |
 | Responsive UI, geolocation, five-day forecast, graceful errors | 3 | Planned |
 | PostgreSQL persistence and CRUD REST endpoints | 4 | Planned |
 | Saved-request UI and database-backed JSON/CSV export | 5 | Planned |
@@ -66,7 +68,7 @@ checkpoints; see [progress](docs/progress.md).
 Read the [implementation contract](docs/implementation-plan.md) and
 [architecture decisions](docs/architecture.md) for the API, schema, supported
 inputs/date ranges, and transaction behavior. These describe the target system;
-only Part 1 exists at this checkpoint.
+Parts 1 and 2 exist at this checkpoint.
 
 The final app will provide Weather, Saved requests, and About views. Shared saved
 records intentionally require no account. Supported location inputs are cities,

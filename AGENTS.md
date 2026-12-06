@@ -1,11 +1,10 @@
 # WeatherWise working agreement
 
-## User-controlled commit checkpoints
+## Authorized milestone delivery
 
-The user explicitly requires one milestone at a time. Implement the current
-milestone, run its relevant checks, summarize the result and limitations, suggest
-a commit message, then STOP. Do not stage, commit, push, or begin the next
-milestone until the user says they have committed and wants to continue.
+The user explicitly authorized the agent to stage, commit, and push Part 2 and
+all remaining milestones, and to continue through completion without stopping
+for commit approval. Keep meaningful milestone commits and verify each change.
 Never reset, discard, or overwrite unrelated user changes.
 
 Current milestone and verification status live in `docs/progress.md`.
@@ -33,10 +32,10 @@ Read both before continuing work. Supabase replaces all earlier Neon choices.
 
 ## Verification
 
-Run `npm run check` for each applicable milestone. Add feature-focused tests as
-behavior is implemented. The foundation has test tooling but no test cases yet;
-do not disguise an empty suite as a passing suite. Later database tests must use
-an isolated test database, never production. Do not claim unrun checks passed.
+Run `npm test` and `npm run check` for each applicable milestone. Add focused tests
+as behavior is implemented. `npm run test:live` is an explicit external-provider
+smoke check, excluded from CI. Later database tests must use an isolated test
+database, never production. Do not claim unrun checks passed.
 
 No sub-agent delegation is requested by this file.
 

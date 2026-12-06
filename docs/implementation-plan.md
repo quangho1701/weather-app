@@ -7,8 +7,9 @@ demo. This document preserves the accepted plan across implementation sessions.
 
 ## Workflow and stack
 
-Implement one part at a time, verify it, and STOP for the user's own commit.
-Never stage, commit, push, or begin another part without the user's continuation.
+The user subsequently authorized agent commits/pushes starting with Part 2 and
+continuous implementation of all remaining parts. Verify each meaningful milestone,
+commit and push it, then continue without waiting for commit approval.
 See `progress.md` for the current checkpoint and commit suggestions.
 
 Use Next.js/React/TypeScript/Tailwind/Lucide; explicit Node REST handlers; Zod;
