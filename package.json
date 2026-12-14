@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
