@@ -1,6 +1,6 @@
-# Weather API — Part 2
+# WeatherWise REST API
 
-Both endpoints run on Node.js. Successful responses are `{ "data": ... }`; errors
+The search and weather endpoints run on Node.js. Successful responses are `{ "data": ... }`; errors
 are `{ "error": { "code", "message", "fields"? } }`. All responses use
 `Cache-Control: no-store` so coordinate URLs are not cached by the browser.
 Provider results are cached internally with their original retrieval time.
@@ -76,9 +76,7 @@ invented. At destination midnight a stale daily forecast is refreshed once.
 
 ## Internal temperature-range service
 
-`getTemperatureRange(locationInput, { startDate, endDate })` is implemented for
-Part 4's create/update service. There is intentionally no new public endpoint or
-database persistence in Part 2.
+`getTemperatureRange(locationInput, { startDate, endDate })` supplies the create and update endpoints.
 
 Validate real calendar dates, inclusive order, a maximum of 31 days, earliest
 1940-01-01, and latest destination-today + 6. Named time zones come from geocoding;
@@ -138,3 +136,19 @@ fail during provider outages or rate limits; it never substitutes fixtures.
 Provider contracts: [geocoding](https://open-meteo.com/en/docs/geocoding-api),
 [forecast](https://open-meteo.com/en/docs),
 [historical](https://open-meteo.com/en/docs/historical-weather-api).
+
+## Saved requests and air quality
+
+- GET /api/air-quality uses the same location query as /api/weather. Returns usAqi, pm25 (µg/m³), observedAtLocal, timezone and retrievedAt. Provider cache lifetime is 15 minutes.
+- GET /api/health returns data.ready when the request table is accessible. A missing or inaccessible database returns 503 DATABASE_UNAVAILABLE.
+- POST /api/weather-requests accepts application/json up to 4096 bytes. The body below creates a two-day snapshot and returns 201 with the saved object under data.
+
+```json
+{"input":{"kind":"place","query":"Indianapolis","id":4259418},"startDate":"2025-06-01","endDate":"2025-06-02"}
+```
+
+- GET /api/weather-requests?page=1 returns records, page and hasNext. Pages contain up to 20 summaries ordered by creation time and UUID, newest first.
+- GET /api/weather-requests/{id} returns a UUID, input, resolved name and coordinates, timezone, startDate, endDate, createdAt, updatedAt, retrievedAt and daily rows. Reads never call weather providers.
+- PATCH /api/weather-requests/{id} accepts any nonempty subset of the POST fields, for example `{"endDate":"2025-06-03"}`. The complete resulting range is validated and replaced within a transaction.
+- DELETE /api/weather-requests/{id} returns 204. Daily rows cascade. Missing records return 404 NOT_FOUND and malformed IDs return 400.
+- GET /api/weather-requests/{id}/export?format=csv or format=json downloads an attachment directly. Both contain Celsius values, provider, retrieval time and daily source. CSV quotes text and protects formula prefixes. JSON retains the original query.

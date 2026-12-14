@@ -1,92 +1,59 @@
-# WeatherWise
+# Completed Tech Assessments #1 and #2 — Full Stack
 
-A full-stack weather application by **Quang Ho**, built for the PM Accelerator
-internship assessment.
+**WeatherWise** helps travelers check current conditions, spot rain and temperature changes, and save a dated temperature report. Built by **Quang Ho** for PM Accelerator.
 
-**Status: Part 2 weather backend implemented.** Assessments #1 and #2 are not yet
-complete. Real location/current-weather/five-day APIs and a validated historical
-temperature service are available; the frontend remains the construction screen
-until Part 3. Live demo and video links will be added after release verification.
+[Assessment checklist](docs/progress.md) · [API examples](docs/api.md) · [Database setup](docs/setup.md) · [Demo walkthrough](docs/demo.md) · [CI](https://github.com/quangho1701/weather-app/actions)
+
+![Weather search and destination suggestions](docs/home.png)
 
 ## Run locally
 
-Install Node.js **24 LTS** with npm 11, then:
+Use Node.js 24, npm 11 and PostgreSQL. Dependencies are listed in [package.json](package.json) and pinned in [package-lock.json](package-lock.json).
 
 ```sh
 git clone https://github.com/quangho1701/weather-app.git
 cd weather-app
 npm ci
+```
+
+Copy `.env.example` to `.env.local`. Set `DATABASE_URL` and `MIGRATION_DATABASE_URL` to your development database. Use Supabase’s session pooler on port 5432, or a local PostgreSQL URL such as `postgres://user:password@127.0.0.1:5432/weatherwise` for an existing database. Run the following in the repository root.
+
+```sh
+npm run db:migrate
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The foundation does not require
-database credentials. Before persistence work, copy `.env.example` to `.env.local`
-and follow [Supabase and deployment setup](docs/setup.md).
+Open [localhost:3000](http://localhost:3000). Search for a city, postal code or latitude and longitude. Pick a result to load the forecast, select dates and save a report. Reopen it under Saved requests to change the location or dates, export CSV or JSON, or delete it. Device location requires localhost or HTTPS and browser permission.
 
-```sh
-npm run check       # ESLint, generated Next.js types, TypeScript, production build
-npm run build
-npm start          # Serve the production build
-```
+Weather search works without a database or API key. Without PostgreSQL, saved requests show an availability error. **Saved reports are public and editable by everyone** with access to the app. Saving a device location stores its coordinates. Use a city for a less precise report.
 
-`npm test` runs deterministic validation, provider, service, and API-route tests.
-`npm run test:live` explicitly calls real Open-Meteo APIs; it is excluded from CI.
-GitHub Actions checks lint, types, unit tests, and the production build. React
-Testing Library and Playwright are configured for later UI features;
-`npm run test:e2e` does not have browser test cases yet. No database is needed for
-the implemented weather APIs or builds. See [API contracts and examples](docs/api.md).
+## Assessment features
 
-## Stack
+| Area | Implementation |
+| --- | --- |
+| Frontend | React and TypeScript, keyboard search, geolocation, weather icons and metric/imperial units. CSS grids reflow at tablet and phone widths. |
+| Frontend standout | Five destination-local days, explicit no-match and permission states, and retryable weather errors. |
+| Backend | Next.js REST handlers, Zod validation, Drizzle and PostgreSQL. Requests and daily rows are saved in one transaction. |
+| Backend standout | Separate live air-quality API with US AQI and PM2.5. Forecast-based planning tips explain their day and threshold. |
+| Export | CSV and JSON downloads use stored temperatures even when the provider is offline. |
 
-- Next.js App Router, React, TypeScript, Tailwind CSS, and Lucide icons.
-- Explicit REST route handlers on Node.js, with Zod validation.
-- Supabase PostgreSQL accessed only by the server through Drizzle and postgres.js.
-- Open-Meteo geocoding, weather, historical weather, and air-quality APIs.
-- GitHub Actions and planned Vercel Hobby deployment.
+[Desktop dashboard](docs/weather-1440.png) · [Mobile dashboard](docs/weather-375.png)
 
-`package.json` and `package-lock.json` are the dependency manifests. No Python
-or Java frontend is used.
+## Design decisions
 
-## Assessment roadmap
+The [architecture](docs/architecture.md) separates the browser, REST handlers, provider adapters and database. Named selections are checked against their original query. A date range can contain 1–31 days from 1940-01-01 through six days ahead in the destination’s time zone. ERA5 provides historical reanalysis through seven days ago. Recent model data and forecasts cover the rest. Every day needs a minimum, mean and maximum in Celsius before a write. Editing replaces the snapshot atomically. A saved forecast does not become an observation as time passes.
 
-| Requirement | Part | Status |
-| --- | --- | --- |
-| Project setup, CI, environment guidance, license | 1 | Implemented |
-| Location search, current weather, date-range retrieval | 2 | Implemented and tested |
-| Responsive UI, geolocation, five-day forecast, graceful errors | 3 | Planned |
-| PostgreSQL persistence and CRUD REST endpoints | 4 | Planned |
-| Saved-request UI and database-backed JSON/CSV export | 5 | Planned |
-| Additional air-quality API, destination considerations, About | 6 | Planned |
-| Complete tests, deployment, demo, submission documentation | 7 | Planned |
+Current US AQI and PM2.5 are model estimates for the selected location. Their independent request can fail without blocking weather or saved reports. A bounded per-process cache retains provider retrieval times. Free API quotas and hosting inactivity limits apply.
 
-The five-day forecast, graceful errors, and extra API integration cover all
-assessment **To Stand Apart** items. Implementation follows user-owned commit
-checkpoints; see [progress](docs/progress.md).
+## Verification
 
-## Architecture and scope
+- `npm test` runs deterministic tests. The database test requires an isolated local database named `weatherwise_test` in the shell variable `TEST_DATABASE_URL`.
+- `npm run check` lints, checks types and builds for production. Use `npm start` to serve the build.
+- `npm run test:live` exercises live external weather data separately from CI.
+- For browser tests, migrate the isolated test database, run `npm run build`, `npx playwright install chromium`, then `npm run test:e2e`. Playwright starts the production build on port 3100 with test-only provider fixtures and real PostgreSQL. See [setup](docs/setup.md).
 
-Read the [implementation contract](docs/implementation-plan.md) and
-[architecture decisions](docs/architecture.md) for the API, schema, supported
-inputs/date ranges, and transaction behavior. These describe the target system;
-Parts 1 and 2 exist at this checkpoint.
+## Credits
 
-The final app will provide Weather, Saved requests, and About views. Shared saved
-records intentionally require no account. Supported location inputs are cities,
-towns, postal codes, and coordinates. Date ranges will be limited to 31 days,
-from 1940-01-01 through destination-today plus six days. Saved data will be a
-snapshot, not automatically refreshed history.
+Weather and air data via [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), place data from [GeoNames](https://www.geonames.org/), and air-quality estimates from [CAMS](https://atmosphere.copernicus.eu/). WeatherWise converts units, combines date ranges and derives planning suggestions. See [provider terms](https://open-meteo.com/en/terms). [MIT](LICENSE) covers the application code.
 
-## Sources and attribution
-
-WeatherWise will display attribution alongside its live integrations:
-
-- [Open-Meteo](https://open-meteo.com/) for weather, geocoding, and air quality.
-- [GeoNames](https://www.geonames.org/) for geocoding source data.
-- [Copernicus Atmosphere Monitoring Service](https://atmosphere.copernicus.eu/)
-  for air-quality data; provider-specific attribution will accompany the panel.
-- [PM Accelerator](https://www.linkedin.com/school/pmaccelerator/) for the
-  assessment context and eventual About description.
-
-Open-Meteo's free service is for noncommercial use and has rate limits; see its
-[terms](https://open-meteo.com/en/terms). The application code uses the
-[MIT license](LICENSE); external data retains its own terms and attribution.
+[Product Manager Accelerator](https://www.linkedin.com/school/pmaccelerator/) supports product-management career development, coaching and leadership training.
