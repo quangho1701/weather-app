@@ -4,7 +4,7 @@
 
 [Live demo](https://weatherwise-quangho.vercel.app) · [Assessment checklist](docs/progress.md) · [API examples](docs/api.md) · [Database setup](docs/setup.md) · [Demo walkthrough](docs/demo.md) · [CI](https://github.com/quangho1701/weather-app/actions)
 
-The live demo supports location search, current conditions, five-day forecasts and air quality. Saved requests and exports need a production Supabase connection. You can test the full workflow locally using the setup below.
+The live demo supports location search, current conditions, five-day forecasts and air quality. Saved requests use Supabase PostgreSQL and can be edited, exported as JSON or CSV, and deleted. You can test the full workflow locally using the setup below.
 
 ![Weather search and destination suggestions](docs/home.png)
 
