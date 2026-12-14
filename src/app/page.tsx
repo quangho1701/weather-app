@@ -1,5 +1,6 @@
 "use client";
 import { Records } from "@/components/records";
+import { Brief } from "@/components/brief";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -100,6 +101,7 @@ export default function Home() {
         <nav>
           <a href="#weather">Weather</a>
           <a href="#saved">Saved requests</a>
+          <a href="#about">About</a>
         </nav>
         <div className="units">
           {["F", "C"].map((u) => (
@@ -199,9 +201,26 @@ export default function Home() {
                 </article>
               ))}
             </div>
+            <Brief report={report} c={c} />
           </>
         )}
         <Records weather={report} c={c} />
+        <section id="about">
+          <h2>About WeatherWise</h2>
+          <p>
+            Built by Quang Ho for the full-stack internship assessment. Check a
+            destination’s forecast, compare daily temperatures and save a dated
+            report for later.
+          </p>
+          <p>
+            <a href="https://www.linkedin.com/school/pmaccelerator/">
+              Product Manager Accelerator
+            </a>{" "}
+            helps aspiring and experienced product managers develop practical
+            product and leadership skills through hands-on projects, coaching
+            and career support.
+          </p>
+        </section>
       </main>
       <footer>
         Built by Quang Ho{" "}

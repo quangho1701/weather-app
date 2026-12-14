@@ -439,3 +439,32 @@ dialog::backdrop {
     padding: 8px;
   }
 }
+.brief {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+.brief p,
+#about p {
+  margin-top: 10px;
+}
+.aqi {
+  font-size: 34px;
+  font-weight: 650;
+  color: #006e66;
+}
+#about {
+  max-width: 76ch;
+}
+#about a {
+  color: #006e66;
+}
+@media (max-width: 700px) {
+  .brief {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+}

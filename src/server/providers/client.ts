@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AppError } from "../errors";
 
 const ENDPOINTS = {
+  air: "https://air-quality-api.open-meteo.com/v1/air-quality",
   geocoding: "https://geocoding-api.open-meteo.com/v1/search",
   forecast: "https://api.open-meteo.com/v1/forecast",
   archive: "https://archive-api.open-meteo.com/v1/archive",
