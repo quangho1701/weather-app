@@ -1,39 +1,211 @@
-import { ArrowUpRight, CloudSun } from "lucide-react";
+"use client";
 import Link from "next/link";
-
-export default function HomePage() {
+import { useState, useRef, useEffect } from "react";
+import {
+  CloudSun,
+  Sun,
+  Cloud,
+  CloudRain,
+  CloudFog,
+  CloudLightning,
+  Snowflake,
+  Droplets,
+  Wind,
+  MapPin,
+} from "lucide-react";
+import { Finder } from "@/components/search";
+import { api, day, query, temp, wind, type Weather } from "@/lib/ui";
+import type { LocationInput } from "@/lib/validation";
+function Condition({ code }: { code: number | null }) {
+  const [Icon, label] =
+    code === null
+      ? ([Cloud, "Unavailable"] as const)
+      : code === 0
+        ? ([Sun, "Clear"] as const)
+        : code <= 2
+          ? ([CloudSun, "Partly cloudy"] as const)
+          : code === 3
+            ? ([Cloud, "Overcast"] as const)
+            : code <= 48
+              ? ([CloudFog, "Fog"] as const)
+              : code >= 95
+                ? ([CloudLightning, "Thunderstorms"] as const)
+                : (code >= 71 && code <= 77) || code >= 85
+                  ? ([Snowflake, "Snow"] as const)
+                  : ([CloudRain, code < 60 ? "Drizzle" : "Rain"] as const);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-6 sm:px-10">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 py-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold tracking-tight" aria-label="WeatherWise home">
-          <CloudSun className="text-teal-700" size={30} aria-hidden="true" />
+    <span className="condition">
+      <Icon />
+      {label}
+    </span>
+  );
+}
+function Clock({ zone }: { zone: string }) {
+  const [now, set] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => set(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span>
+      {now.toLocaleTimeString("en-US", {
+        timeZone: zone,
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+      })}
+    </span>
+  );
+}
+export default function Home() {
+  const [c, metric] = useState(false),
+    [report, show] = useState<Weather>(),
+    [error, say] = useState(""),
+    [busy, wait] = useState(false);
+  const ctrl = useRef<AbortController | null>(null),
+    last = useRef<LocationInput | null>(null);
+  useEffect(() => {
+    try {
+      if (localStorage.units === "C") queueMicrotask(() => metric(true));
+    } catch {}
+    return () => ctrl.current?.abort();
+  }, []);
+  async function load(input: LocationInput) {
+    ctrl.current?.abort();
+    const request = new AbortController();
+    ctrl.current = request;
+    last.current = input;
+    wait(true);
+    say("");
+    show(undefined);
+    try {
+      const data = await api<Weather>("/api/weather?" + query(input), {
+        signal: request.signal,
+      });
+      if (!request.signal.aborted) show(data);
+    } catch (e) {
+      if (!request.signal.aborted) say((e as Error).message);
+    } finally {
+      if (!request.signal.aborted) wait(false);
+    }
+  }
+  return (
+    <div className="shell">
+      <header>
+        <Link href="/" className="logo">
+          <CloudSun />
           WeatherWise
         </Link>
-        <a className="inline-flex items-center gap-1 text-sm font-medium text-teal-800 underline-offset-4 hover:underline"
-          href="https://github.com/quangho1701/weather-app" target="_blank" rel="noreferrer">
-          View source <ArrowUpRight size={16} aria-hidden="true" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        <nav>
+          <a href="#weather">Weather</a>
+        </nav>
+        <div className="units">
+          {["F", "C"].map((u) => (
+            <button
+              key={u}
+              aria-pressed={c === (u === "C")}
+              onClick={() => {
+                metric(u === "C");
+                try {
+                  localStorage.units = u;
+                } catch {}
+              }}
+            >
+              °{u}
+            </button>
+          ))}
+        </div>
       </header>
-
-      <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col justify-center py-16 sm:py-24">
-        <p className="mb-5 text-sm font-semibold uppercase tracking-widest text-teal-800">Weather &amp; destination planning</p>
-        <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-          A clearer view<br className="hidden sm:block" /> of your day.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-          Know the conditions. Plan with confidence. WeatherWise brings weather and useful destination insights together.
-        </p>
-        <section aria-labelledby="project-status" className="mt-10 max-w-xl rounded-2xl border border-teal-200 bg-teal-50 p-6">
-          <h2 id="project-status" className="font-semibold text-teal-950">A new forecast is on the horizon</h2>
-          <p className="mt-2 leading-relaxed text-teal-900">
-            This project is under construction. Live weather search, forecasts, and saved requests are coming next.
-          </p>
+      <main id="main-content" tabIndex={-1}>
+        <section id="weather" className={report ? "compact" : "intro"}>
+          <div className="kicker">Destination forecast</div>
+          <h1>{report ? "Explore another place" : "Where are you headed?"}</h1>
+          <Finder select={load} examples={!report} />
         </section>
+        {busy && (
+          <div className="loading" role="status">
+            Getting the latest forecast…
+          </div>
+        )}
+        {error && (
+          <p role="alert">
+            {error} <button onClick={() => load(last.current!)}>Retry</button>
+          </p>
+        )}
+        {report && (
+          <>
+            <div className="heading">
+              <h2>
+                <MapPin />
+                {report.location.name}
+              </h2>
+              <button onClick={() => load(report.location.input)}>
+                Refresh
+              </button>
+            </div>
+            <section className="now">
+              <div>
+                <Clock zone={report.location.timezone} />
+                <strong>{temp(report.current.temperatureC, c)}</strong>
+                <Condition code={report.current.weatherCode} />
+              </div>
+              <div>
+                <p>
+                  Feels like{" "}
+                  <b>{temp(report.current.apparentTemperatureC, c)}</b>
+                </p>
+                <p>
+                  <Droplets />
+                  Humidity{" "}
+                  <b>
+                    {report.current.humidityPercent === null
+                      ? "—"
+                      : report.current.humidityPercent + "%"}
+                  </b>
+                </p>
+                <p>
+                  <Wind />
+                  Wind <b>{wind(report.current.windKmh, c)}</b>
+                </p>
+              </div>
+            </section>
+            <small>
+              Conditions at {report.current.observedAtLocal.replace("T", " ")}{" "}
+              local · Retrieved {new Date(report.retrievedAt).toLocaleString()}{" "}
+              · Cached up to 5 min
+            </small>
+            <h2>Five-day forecast</h2>
+            <div className="days">
+              {report.forecast.map((d, i) => (
+                <article key={d.date}>
+                  <b>{i ? day(d.date) : "Today"}</b>
+                  <Condition code={d.weatherCode} />
+                  <p>
+                    <b>{temp(d.maximumC, c)}</b> / {temp(d.minimumC, c)}
+                  </p>
+                  <small>
+                    <Droplets />
+                    {d.precipitationProbability === null
+                      ? "—"
+                      : d.precipitationProbability + "%"}{" "}
+                    precip.
+                  </small>
+                  <small>
+                    <Wind />
+                    {wind(d.maximumWindKmh, c)}
+                  </small>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </main>
-
-      <footer className="border-t border-slate-200 py-6 text-sm text-slate-600">
-        Built by <span className="font-medium text-slate-900">Quang Ho</span>
+      <footer>
+        Built by Quang Ho{" "}
+        <span>
+          Data from <a href="https://open-meteo.com/">Open-Meteo</a> and{" "}
+          <a href="https://www.geonames.org/">GeoNames</a>
+        </span>
       </footer>
     </div>
   );
