@@ -1,6 +1,6 @@
 # Assessment verification
 
-Checked against the AI Engineer Intern weather assessment on December 14, 2026. Both engineering assessments are implemented. The hosted deployment and candidate recording are separate release tasks.
+Checked against the AI Engineer Intern weather assessment on December 14, 2026. Both engineering assessments are implemented. The weather dashboard is live on Vercel. Hosted database setup and the candidate recording remain open.
 
 | Requirement | Evidence |
 | --- | --- |
@@ -15,4 +15,4 @@ Checked against the AI Engineer Intern weather assessment on December 14, 2026. 
 | Part 7 · Quality | Local lint, typecheck and production build passed. 73 unit/integration tests, five Playwright tests and one opt-in live smoke test passed. GitHub Actions repeats deterministic checks using PostgreSQL |
 | Submission | Public repo, dependency manifests, setup, architecture, API examples, screenshots and demo guide included. Candidate recording URL and form submission are outstanding |
 
-The local production build was tested with real Open-Meteo services and an isolated database. A hosted Supabase connection and Vercel deployment have not been verified. Both dashboards required login. Shared snapshots are intentionally public. Avoid saving private coordinates. Provider caching is per warm server instance and free services may throttle or pause.
+The local production build was tested with real Open-Meteo services and an isolated database. On December 14, anonymous HTTPS requests to [Vercel](https://weatherwise-quangho.vercel.app) returned 200 for the home page, Indianapolis search, current weather with five daily rows and air quality. Health and saved requests returned 503 pending a production Supabase connection. Shared snapshots are intentionally public. Avoid saving private coordinates. Provider caching is per warm server instance and free services may throttle or pause.

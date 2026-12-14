@@ -2,7 +2,9 @@
 
 **WeatherWise** helps travelers check current conditions, spot rain and temperature changes, and save a dated temperature report. Built by **Quang Ho** for PM Accelerator.
 
-[Assessment checklist](docs/progress.md) · [API examples](docs/api.md) · [Database setup](docs/setup.md) · [Demo walkthrough](docs/demo.md) · [CI](https://github.com/quangho1701/weather-app/actions)
+[Live demo](https://weatherwise-quangho.vercel.app) · [Assessment checklist](docs/progress.md) · [API examples](docs/api.md) · [Database setup](docs/setup.md) · [Demo walkthrough](docs/demo.md) · [CI](https://github.com/quangho1701/weather-app/actions)
+
+The live demo supports location search, current conditions, five-day forecasts and air quality. Saved requests and exports need a production Supabase connection. You can test the full workflow locally using the setup below.
 
 ![Weather search and destination suggestions](docs/home.png)
 
