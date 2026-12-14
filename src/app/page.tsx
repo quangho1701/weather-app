@@ -1,4 +1,5 @@
 "use client";
+import { Records } from "@/components/records";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -98,6 +99,7 @@ export default function Home() {
         </Link>
         <nav>
           <a href="#weather">Weather</a>
+          <a href="#saved">Saved requests</a>
         </nav>
         <div className="units">
           {["F", "C"].map((u) => (
@@ -199,6 +201,7 @@ export default function Home() {
             </div>
           </>
         )}
+        <Records weather={report} c={c} />
       </main>
       <footer>
         Built by Quang Ho{" "}
